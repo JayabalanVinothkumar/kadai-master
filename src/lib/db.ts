@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Item, Price, Shop } from './types'
+import type { Item, Price, Section, Shop } from './types'
 import { DEFAULT_SHOPS } from './shops'
 import { DEFAULT_MIN_SAVING } from './planner'
 
@@ -22,6 +22,29 @@ class KadaiDB extends Dexie {
 export const db = new KadaiDB()
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 
+// stamp every change, so two phones know which version is newer
+db.items.hook('creating', (_key, item) => { item.updatedAt ??= Date.now() })
+db.items.hook('updating', changes => ('updatedAt' in changes ? undefined : { updatedAt: Date.now() }))
+
+export const onList = (i: Item) => i.onList !== false
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/** Put an item on the list. A known item comes back with its brand and prices. */
+export async function addItem(section: Section, name: string, extra: Partial<Item> = {}): Promise<string> {
+  const clean = name.trim()
+  const known = (await db.items.where('section').equals(section).toArray()).find(i => same(i.name, clean))
+  if (known) {
+    await db.items.update(known.id, { onList: true, done: false, ...extra })
+    return known.id
+  }
+  // the same name gives the same id on both phones, so they merge
+  let id = `${section}:${clean.toLowerCase().replace(/\s+/g, '-')}`
+  if (await db.items.get(id)) id = uid()
+  await db.items.add({ id, section, name: clean, brand: '', brandMode: 'any', qty: 1, unit: 'pc', frozen: false, done: false, onList: true, ...extra })
+  return id
+}
+export const getDeleted = async () => ((await db.settings.get('deletedItems'))?.value ?? {}) as Record<string, number>
+
 export const getMinSaving = async () => {
   const v = (await db.settings.get('minSaving'))?.value
   return typeof v === 'number' ? v : DEFAULT_MIN_SAVING
@@ -40,6 +63,7 @@ export async function savePrice(p: Omit<Price, 'id'>) {
   await db.matches.put({ key: matchKey(p.itemId, p.shopId, p.product), itemId: p.itemId, shopId: p.shopId, product: p.product })
 }
 export async function deleteItem(id: string) {
+  await setSetting('deletedItems', { ...(await getDeleted()), [id]: Date.now() })
   await db.items.delete(id)
   await db.prices.where('itemId').equals(id).delete()
   await db.matches.where('itemId').equals(id).delete()

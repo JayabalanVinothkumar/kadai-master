@@ -1,6 +1,7 @@
 // Kadai price Worker. Paste this whole file into a Cloudflare Worker.
 // Secrets / bindings:  KADAI_KEY (required password) · AI (Workers AI binding, optional)
 //                      GROQ_KEY, MISTRAL_KEY, OPENROUTER_KEY (optional)
+//                      LISTS (KV namespace binding, for the shared shopping list)
 const ALLOWED_ORIGINS = ['https://jayabalanvinothkumar.github.io']
 const UA = 'Kadai/1.0 (personal price list; +https://github.com/JayabalanVinothkumar/kadai-master)'
 // The shops ask who is searching. They only accept this file with a "public" cache header,
@@ -40,7 +41,7 @@ export default {
     const origin = request.headers.get('origin') || ''
     const cors = {
       'access-control-allow-origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
-      'access-control-allow-methods': 'GET,POST,OPTIONS',
+      'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
       'access-control-allow-headers': 'content-type,authorization,x-relay-key',
       vary: 'origin',
     }
@@ -53,6 +54,27 @@ export default {
       return new Response(JSON.stringify(PROFILE), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } })
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors })
     if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply({ error: 'origin not allowed' }, 403)
+
+    // Shared list. The content is encrypted on the phone. The long random id is what gives access,
+    // so your partner needs no password; only creating a new list needs it.
+    const list = url.pathname.match(/^\/list\/([a-f0-9]{32})$/)
+    if (list) {
+      if (!env.LISTS) return reply({ error: 'add the LISTS KV binding to this Worker' }, 501)
+      const key = `list:${list[1]}`
+      if (request.method === 'GET') {
+        const value = await env.LISTS.get(key)
+        return value ? reply(value) : reply({ error: 'not found' }, 404)
+      }
+      if (request.method === 'PUT') {
+        const body = await request.text()
+        if (body.length > 200000) return reply({ error: 'too large' }, 413)
+        const allowed = (env.KADAI_KEY && request.headers.get('x-relay-key') === env.KADAI_KEY) || (await env.LISTS.get(key))
+        if (!allowed) return reply({ error: 'wrong password' }, 401)
+        await env.LISTS.put(key, body)
+        return reply({ ok: true })
+      }
+      return reply({ error: 'not found' }, 404)
+    }
     if (!env.KADAI_KEY) return reply({ error: 'Set the KADAI_KEY secret on this Worker' }, 500)
     if (request.headers.get('x-relay-key') !== env.KADAI_KEY) return reply({ error: 'wrong password' }, 401)
 

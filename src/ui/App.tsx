@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { getShare, syncNow } from '../lib/sync'
 import ListView from './ListView'
 import PlanView from './PlanView'
 import SettingsView from './SettingsView'
@@ -15,6 +17,19 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('list')
   const [section, setSection] = useState<Section>('indian')
   const [importing, setImporting] = useState(false)
+
+  // shared list: sync on opening, every 20 s while open, and shortly after each change
+  const changed = useLiveQuery(async () => (await db.items.toArray()).map(i => `${i.id}:${i.updatedAt}`).join())
+  useEffect(() => {
+    const t = setTimeout(() => syncNow(), 1000)
+    return () => clearTimeout(t)
+  }, [changed])
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible' && getShare()) syncNow() }
+    const timer = setInterval(tick, 20000)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick) }
+  }, [])
 
   useEffect(() => {
     navigator.storage?.persist?.()

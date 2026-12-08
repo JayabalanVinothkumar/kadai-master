@@ -13,6 +13,9 @@ export interface Item {
   id: string; section: Section; name: string; brand: string
   brandMode: 'exact' | 'any'; qty: number; unit: Unit
   frozen: boolean; done: boolean
+  onList?: boolean      // false = kept (with its prices) but not on the shopping list
+  fav?: boolean
+  updatedAt?: number    // for the shared list
 }
 export interface Price {
   id: string; itemId: string; shopId: string; product: string; brand: string

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, deleteItem, removePrice, savePrice } from '../lib/db'
+import { db, deleteItem, onList, removePrice, savePrice } from '../lib/db'
 import { currentPrices } from '../lib/planner'
 import { crowdPrices, searchAll, workerUrl, type CrowdPrice, type SourceResult } from '../lib/prices'
 import { queryFor } from '../lib/synonyms'
@@ -58,6 +58,10 @@ export default function ItemSheet({ id, onClose }: { id: string; onClose: () => 
           </select>
         </div>
         <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={item.frozen} onChange={e => update({ frozen: e.target.checked })} /> Frozen (adds cooling-pack fee online)</label>
+        <div className="flex gap-2">
+          <button className="ghost flex-1" aria-pressed={!!item.fav} onClick={() => update({ fav: !item.fav })}>{item.fav ? '★ Favourite' : '☆ Mark as favourite'}</button>
+          <button className="ghost flex-1" onClick={() => update({ onList: !onList(item), done: false })}>{onList(item) ? 'Take off list' : 'Put on list'}</button>
+        </div>
         <div className="flex gap-2">
           <button className="ghost flex-1" onClick={() => update({ section: item.section === 'indian' ? 'german' : 'indian' })}>
             Move to {item.section === 'indian' ? 'German' : 'Indian'}

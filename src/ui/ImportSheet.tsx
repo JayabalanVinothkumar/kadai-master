@@ -57,7 +57,7 @@ export default function ImportSheet({ section, itemId, onClose }: { section: Sec
       let target = r.target
       if (target === 'new') {
         target = uid()
-        await db.items.add({ id: target, section: shop.section, name: r.product.trim(), brand: r.brand, brandMode: 'any', qty: 1, unit: 'pc', frozen: false, done: false })
+        await db.items.add({ id: target, section: shop.section, name: r.product.trim(), brand: r.brand, brandMode: 'any', qty: 1, unit: 'pc', frozen: false, done: false, onList: false })
       }
       await savePrice({ itemId: target, shopId, product: r.product.trim(), brand: r.brand, packQty: pack.qty, unit: pack.unit, price: toCents(r.price)!,
         type: r.type, source: result.by.startsWith('eBon') ? 'ebon' : 'photo', date, validTo: r.type === 'regular' ? undefined : today(end) })

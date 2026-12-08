@@ -10,6 +10,8 @@ Local-first Berlin grocery and Indian-store price comparison, installable on the
 - Delivery thresholds and frozen fees included, with a "add €x for free delivery" hint
 - Another shop is suggested only if it saves more than your minimum (default €3.00)
 - Prices by hand, from a photo / PDF, or from the sources below
+- Simple checklist with ready-made essentials and favourites on top
+- Share with a partner: send the list as a message, or a live, encrypted shared list through your Worker
 
 ## Price sources
 | Shop | Source |
@@ -23,7 +25,8 @@ Offer pages can change their layout; the app then says "source unavailable" and 
 No price is ever made up.
 
 ## Privacy
-Lists and prices stay in the browser on your phone. API keys stay there too and are never part of a backup.
+Lists and prices stay in the browser on your phone. If you start a shared list, an encrypted copy of the
+list (not the prices) is stored on your own Worker. API keys stay there too and are never part of a backup.
 Photos are sent to the AI service you choose.
 
 ## Develop

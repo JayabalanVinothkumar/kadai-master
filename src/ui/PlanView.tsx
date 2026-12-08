@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, getMinSaving } from '../lib/db'
+import { db, getMinSaving, onList } from '../lib/db'
 import { planSection, type SectionPlan } from '../lib/planner'
 import { refreshApproved, workerUrl } from '../lib/prices'
 import { eur, today } from '../lib/units'
@@ -10,7 +10,7 @@ export default function PlanView() {
   const data = useLiveQuery(async () => {
     const [items, shops, prices, min, last] = await Promise.all([db.items.toArray(), db.shops.toArray(), db.prices.toArray(), getMinSaving(), db.settings.get('lastRefresh')])
     const run = (section: 'indian' | 'german') =>
-      planSection(items.filter(i => i.section === section && !i.done), shops.filter(s => s.section === section), prices, today(), min)
+      planSection(items.filter(i => i.section === section && onList(i) && !i.done), shops.filter(s => s.section === section), prices, today(), min)
     return { indian: run('indian'), german: run('german'), last: last?.value as string | undefined }
   })
   const [status, setStatus] = useState('')
