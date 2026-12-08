@@ -3,7 +3,19 @@
 //                      GROQ_KEY, MISTRAL_KEY, OPENROUTER_KEY (optional)
 const ALLOWED_ORIGINS = ['https://jayabalanvinothkumar.github.io']
 const UA = 'Kadai/1.0 (personal price list; +https://github.com/JayabalanVinothkumar/kadai-master)'
-const PROFILE = 'https://jayabalanvinothkumar.github.io/kadai-master/ucp-agent.json'
+// The shops ask who is searching. They only accept this file with a "public" cache header,
+// which GitHub Pages cannot send, so the Worker serves it.
+const V = '2026-08-25'
+const ref = (spec, schema) => [{ version: V, spec: `https://ucp.dev/${V}/specification/${spec}`, schema: `https://ucp.dev/${V}/${schema}` }]
+const PROFILE = { ucp: {
+  version: V,
+  services: { 'dev.ucp.shopping': [{ ...ref('overview', 'services/shopping/mcp.openrpc.json')[0], transport: 'mcp' }] },
+  capabilities: {
+    'dev.ucp.shopping.catalog.search': ref('catalog/search', 'schemas/shopping/catalog_search.json'),
+    'dev.ucp.shopping.catalog.lookup': ref('catalog/lookup', 'schemas/shopping/catalog_lookup.json'),
+  },
+  payment_handlers: {},
+} }
 
 const OFFERS = {
   penny: 'https://www.penny.de/angebote',
@@ -35,12 +47,16 @@ export default {
     const reply = (body, status = 200, type = 'application/json') =>
       new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { ...cors, 'content-type': type } })
 
+    const url = new URL(request.url)
+    // public on purpose: contains no secrets and no user data
+    if (url.pathname === '/ucp-agent.json')
+      return new Response(JSON.stringify(PROFILE), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } })
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors })
     if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply({ error: 'origin not allowed' }, 403)
     if (!env.KADAI_KEY) return reply({ error: 'Set the KADAI_KEY secret on this Worker' }, 500)
     if (request.headers.get('x-relay-key') !== env.KADAI_KEY) return reply({ error: 'wrong password' }, 401)
 
-    const path = new URL(request.url).pathname
+    const path = url.pathname
     try {
       if (path === '/ping') return reply({ ok: true })
 
@@ -62,7 +78,7 @@ export default {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': UA },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_catalog', arguments: {
-            meta: { 'ucp-agent': { profile: PROFILE } },
+            meta: { 'ucp-agent': { profile: `${url.origin}/ucp-agent.json` } },
             catalog: { query: q.slice(0, 80), context: { address_country: 'DE', currency: 'EUR' }, pagination: { limit: 10 } },
           } } }),
         })
