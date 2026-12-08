@@ -31,4 +31,13 @@ describe('price Worker', () => {
     expect(String(init.body)).toContain('https://kadai.example.workers.dev/ucp-agent.json')
     expect((await call('/search', { method: 'POST', headers: auth, body: JSON.stringify({ shop: 'constructor', q: 'x' }) })).status).toBe(400)
   })
+  it('asks Little India for its product list with a plain read', async () => {
+    const spy = vi.fn(async () => new Response('[]'))
+    vi.stubGlobal('fetch', spy)
+    const r = await call('/search', { method: 'POST', headers: auth, body: JSON.stringify({ shop: 'littleindia', q: 'toor dal' }) })
+    expect(r.status).toBe(200)
+    const [url, init] = spy.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://littleindia.de/wp-json/wc/store/v1/products?per_page=20&search=toor%20dal')
+    expect(init.method).toBeUndefined()
+  })
 })

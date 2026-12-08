@@ -51,6 +51,10 @@ async function lookUp(item: Item, results: SourceResult[]) {
   }
 }
 
+// one line per reason, not one per shop
+const grouped = (errors: Map<string, string>) => [...new Set(errors.values())]
+  .map(why => `${[...errors].filter(([, w]) => w === why).map(([shop]) => shop).join(', ')}: ${why}`)
+
 let running = false, again = false
 const failed = new Map<string, number>() // item -> time of a failed try, so shops are not asked on every tap
 /** Check every listed item that is new, changed or not checked today. */
@@ -72,7 +76,7 @@ export async function autoPrices(force = false): Promise<void> {
       if (await db.items.get(item.id)) await lookUp(item, results)
       if (results.every(r => !r.error)) checked[item.id] = { sig: signature(item), day: today() }
       else failed.set(item.id + signature(item), Date.now())
-      set({ busy: state.busy.filter(id => id !== item.id), errors: [...errors].map(([shop, why]) => `${shop}: ${why}`) })
+      set({ busy: state.busy.filter(id => id !== item.id), errors: grouped(errors) })
     }
     await setSetting('checked', checked)
   } finally {

@@ -1,5 +1,5 @@
 // Talks to the user's own Cloudflare Worker, and to Open Prices as an optional fallback.
-import { OFFER_PARSERS, parseUcp, type Found } from './sources'
+import { OFFER_PARSERS, parseUcp, parseWoo, type Found } from './sources'
 import { mentions, queryFor } from './synonyms'
 import { family } from './variants'
 import { isMatch } from './match'
@@ -19,7 +19,7 @@ async function worker(path: string, init: RequestInit = {}): Promise<Response> {
   const timer = setTimeout(() => ctl.abort(), 30000)
   try {
     const r = await fetch(workerUrl() + path, { ...init, signal: ctl.signal, headers: { 'x-relay-key': workerKey(), ...init.headers } })
-    if (!r.ok) throw new Error(r.status === 401 ? 'Worker password is wrong' : `source unavailable (${r.status})`)
+    if (!r.ok) throw new Error(r.status === 401 ? 'Worker password is wrong' : r.status === 400 ? 'not in your Worker yet (update the Worker)' : `source unavailable (${r.status})`)
     return r
   } finally { clearTimeout(timer) }
 }
@@ -37,7 +37,8 @@ export async function offers(shopId: keyof typeof OFFER_PARSERS): Promise<Found[
 }
 export async function shopSearch(shopId: string, q: string): Promise<Found[]> {
   const r = await worker('/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shop: shopId, q }) })
-  return parseUcp(shopId, await r.json())
+  const data = await r.json()
+  return Array.isArray(data) ? parseWoo(shopId, data) : parseUcp(shopId, data)
 }
 
 export interface SourceResult { shop: Shop; found: Found[]; error?: string }

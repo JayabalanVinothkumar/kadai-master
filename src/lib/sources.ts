@@ -84,6 +84,21 @@ export function parseAldi(doc: Document, now: string): Found[] {
 
 export const OFFER_PARSERS = { penny: parsePenny, kaufland: parseKaufland, aldi: parseAldi } as const
 
+const decode = (s: string) => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent ?? s
+
+/** Reply of a WooCommerce product list */
+export function parseWoo(shopId: string, list: any[]): Found[] {
+  const out: Found[] = []
+  for (const p of list) {
+    const price = Number(p?.prices?.price)
+    if (!p?.name || !price || p.prices.currency_code !== 'EUR' || p.prices.currency_minor_unit !== 2) continue
+    const product = p.name.includes('&') ? decode(p.name) : p.name
+    out.push(withPack({ shopId, product, brand: '', price, url: p.permalink, available: p.is_in_stock !== false,
+      type: p.on_sale ? 'offer' : 'regular' }, product))
+  }
+  return out
+}
+
 /** Reply of a Shopify catalog search */
 export function parseUcp(shopId: string, rpc: any): Found[] {
   let data = rpc?.result?.structuredContent

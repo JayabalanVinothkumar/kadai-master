@@ -1,7 +1,7 @@
 import { VARIANTS } from './variants'
 import Dexie, { type Table } from 'dexie'
 import type { Item, Price, Section, Shop } from './types'
-import { DEFAULT_SHOPS } from './shops'
+import { DEFAULT_SHOPS, MORE_SHOPS } from './shops'
 import { DEFAULT_MIN_SAVING } from './planner'
 
 export interface Setting { key: string; value: unknown }
@@ -17,6 +17,10 @@ class KadaiDB extends Dexie {
     // github.io apps share one origin, so the name must be unique
     super('kadai-grocery-berlin')
     this.version(1).stores({ shops: 'id,section', items: 'id,section', prices: 'id,itemId,shopId', matches: 'key,itemId', settings: 'key' })
+    this.version(2).upgrade(async tx => {
+      await tx.table('shops').bulkPut(MORE_SHOPS)
+      await tx.table('settings').delete('checked') // look every price up again, now in more shops
+    })
     this.on('populate', () => { this.shops.bulkAdd(DEFAULT_SHOPS) })
   }
 }

@@ -28,6 +28,14 @@ const SHOPS = {
   jamoona: 'https://de-jamoona.myshopify.com/api/ucp/mcp',
   dookan: 'https://theremotelab-eu.myshopify.com/api/ucp/mcp',
   spicevillage: 'https://spice-village-eu.myshopify.com/api/ucp/mcp',
+  'zora-online': 'https://a2166e-3.myshopify.com/api/ucp/mcp',
+  anuhita: 'https://p1cxeg-j0.myshopify.com/api/ucp/mcp',
+  indiansupermarkt: 'https://indiansupermarkt.myshopify.com/api/ucp/mcp',
+  nammamarkt: 'https://namma-grocery.myshopify.com/api/ucp/mcp',
+}
+// WooCommerce public product list (read only)
+const WOO = {
+  littleindia: 'https://littleindia.de/wp-json/wc/store/v1/products',
 }
 const AI_BASE = {
   groq: ['https://api.groq.com/openai/v1', 'GROQ_KEY'],
@@ -94,9 +102,12 @@ export default {
 
       if (path === '/search' && request.method === 'POST') {
         const { shop, q } = await request.json()
-        if (!Object.hasOwn(SHOPS, shop) || typeof q !== 'string' || !q.trim()) return reply({ error: 'bad request' }, 400)
+        if (!(Object.hasOwn(SHOPS, shop) || Object.hasOwn(WOO, shop)) || typeof q !== 'string' || !q.trim()) return reply({ error: 'bad request' }, 400)
         if (pause.get(shop) > Date.now()) return reply({ error: 'source asked us to wait' }, 429)
-        const r = await fetch(SHOPS[shop], {
+        const woo = Object.hasOwn(WOO, shop)
+        const r = woo
+          ? await fetch(`${WOO[shop]}?per_page=20&search=${encodeURIComponent(q.slice(0, 80))}`, { headers: { accept: 'application/json', 'user-agent': UA } })
+          : await fetch(SHOPS[shop], {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': UA },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_catalog', arguments: {

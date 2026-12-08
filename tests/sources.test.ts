@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { comingSaturday, parseAldi, parseKaufland, parsePenny, parseUcp } from '../src/lib/sources'
+import { comingSaturday, parseAldi, parseKaufland, parsePenny, parseUcp, parseWoo } from '../src/lib/sources'
 import { mentions, queryFor } from '../src/lib/synonyms'
 
 const doc = (html: string) => new DOMParser().parseFromString(html, 'text/html')
@@ -41,5 +41,15 @@ describe('shop search and names', () => {
     expect(queryFor('thuvaram paruppu', 'indian')).toBe('toor dal')
     expect(queryFor('onion', 'german')).toBe('zwiebeln')
     expect(comingSaturday('2026-12-12')).toBe('2026-12-12')
+  })
+})
+
+describe('Little India product list (shape seen on 8 Dec 2026)', () => {
+  it('reads price, pack and stock', () => {
+    const p = { name: 'AliBaba Toor Dal 1kg', permalink: 'https://littleindia.de/product/x/', on_sale: false, is_in_stock: true,
+      prices: { price: '405', currency_code: 'EUR', currency_minor_unit: 2 } }
+    expect(parseWoo('littleindia', [p, { ...p, prices: { ...p.prices, currency_code: 'PLN' } }])).toEqual([
+      expect.objectContaining({ product: 'AliBaba Toor Dal 1kg', price: 405, packQty: 1, unit: 'kg', type: 'regular', available: true }),
+    ])
   })
 })
