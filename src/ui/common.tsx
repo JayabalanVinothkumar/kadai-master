@@ -33,6 +33,7 @@ export function PriceTags({ p }: { p: Price }) {
   const stale = ageDays(p.date, today()) > STALE_DAYS
   return (
     <span className="flex flex-wrap gap-1">
+      {p.auto && <span className="chip">auto match</span>}
       <span className="chip">{p.type === 'app' ? 'app only' : p.type}</span>
       <span className="chip">{SOURCE[p.source]} · {shortDate(p.date)}</span>
       {p.validTo && <span className="chip">until {shortDate(p.validTo)}</span>}

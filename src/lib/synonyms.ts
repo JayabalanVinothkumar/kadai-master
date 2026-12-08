@@ -1,5 +1,7 @@
 // English, German, Tamil and Hindi names for common groceries.
 // The first entry is what we send to Indian shops, the first German one to German shops.
+import { family } from './variants'
+
 interface Group { en: string[]; de: string[]; other: string[] }
 const g = (en: string, de: string, other = ''): Group => ({
   en: en.split(','), de: de.split(',').filter(Boolean), other: other.split(',').filter(Boolean),
@@ -37,16 +39,34 @@ export const GROUPS: Group[] = [
   g('salt', 'salz', 'uppu,namak'),
   g('sunflower oil', 'sonnenblumenöl', 'sooriyakanthi ennai'),
   g('coconut', 'kokosnuss', 'thengai,nariyal'),
+  g('apples,apple', 'äpfel,apfel,tafeläpfel'),
+  g('carrots,carrot', 'möhren,karotten'),
+  g('cucumber', 'gurken,gurke,salatgurke'),
+  g('peppers', 'paprika'),
+  g('lemons,lemon', 'zitronen,zitrone'),
+  g('cheese', 'käse,gouda,emmentaler'),
+  g('cream', 'schlagsahne,sahne'),
+  g('bread', 'brot'),
+  g('pasta', 'nudeln,spaghetti,pasta'),
+  g('passata', 'passata,passierte tomaten'),
+  g('oats', 'haferflocken'),
+  g('coffee', 'kaffee'),
+  g('tea', 'tee'),
+  g('toilet paper', 'toilettenpapier'),
+  g('kitchen roll', 'küchenrolle,küchentücher'),
+  g('dish soap', 'spülmittel,geschirrspülmittel'),
+  g('detergent', 'waschmittel,vollwaschmittel'),
+  g('bin bags', 'müllbeutel'),
+  g('toothpaste', 'zahnpasta,zahncreme'),
+  g('shampoo', 'shampoo'),
+  g('hand soap', 'handseife,flüssigseife'),
 ]
 const clean = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
 
+/** Only a whole name counts: "rice flour" is not "rice". */
 export function findGroup(q: string): Group | undefined {
   const t = clean(q)
-  let best: Group | undefined, len = 0
-  for (const group of GROUPS)
-    for (const w of [...group.en, ...group.de, ...group.other])
-      if (t.includes(` ${w} `) && w.length > len) { best = group; len = w.length }
-  return best
+  return GROUPS.find(group => [...group.en, ...group.de, ...group.other].some(w => t === ` ${w} `))
 }
 /** All names to look for in a product title */
 export function namesFor(q: string): string[] {
@@ -54,6 +74,8 @@ export function namesFor(q: string): string[] {
   return group ? [...new Set([q.toLowerCase(), ...group.en, ...group.de, ...group.other])] : [q.toLowerCase()]
 }
 export function queryFor(q: string, section: 'indian' | 'german'): string {
+  const fam = family(q)
+  if (fam?.kind && section === 'german') return fam.kind.own?.[0] ?? `${fam.kind.has![0]} ${queryFor(fam.base, section)}`
   const group = findGroup(q)
   if (!group) return q.trim()
   return section === 'german' ? group.de[0] ?? group.en[0] : group.en[0]

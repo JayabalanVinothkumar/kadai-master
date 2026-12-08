@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getShare, syncNow } from '../lib/sync'
+import { autoPrices } from '../lib/auto'
+import { onList } from '../lib/db'
 import ListView from './ListView'
 import PlanView from './PlanView'
 import SettingsView from './SettingsView'
@@ -24,6 +26,13 @@ export default function App() {
     const t = setTimeout(() => syncNow(), 1000)
     return () => clearTimeout(t)
   }, [changed])
+  // prices: look them up as soon as something is put on the list
+  const wanted = useLiveQuery(async () => (await db.items.toArray()).filter(i => onList(i) && !i.done).map(i => [i.id, i.name, i.brand, i.brandMode, i.unit].join()).join(';'))
+  useEffect(() => {
+    const t = setTimeout(() => autoPrices().catch(() => {}), 600)
+    return () => clearTimeout(t)
+  }, [wanted, tab])
+
   useEffect(() => {
     const tick = () => { if (document.visibilityState === 'visible' && getShare()) syncNow() }
     const timer = setInterval(tick, 20000)
@@ -41,7 +50,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pb-24" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
-      {tab === 'list' && <ListView section={section} setSection={setSection} openImport={() => setImporting(true)} />}
+      {tab === 'list' && <ListView section={section} setSection={setSection} openImport={() => setImporting(true)} openPlan={() => setTab('plan')} />}
       {tab === 'plan' && <PlanView />}
       {tab === 'settings' && <SettingsView />}
       {importing && <ImportSheet section={section} onClose={() => setImporting(false)} />}

@@ -22,4 +22,5 @@ export interface Price {
   packQty: number; unit: Unit; price: number          // cents per pack
   type: PriceType; source: PriceSource; date: string  // YYYY-MM-DD
   validFrom?: string; validTo?: string; url?: string
+  auto?: boolean   // matched by the app, not yet confirmed by the user
 }

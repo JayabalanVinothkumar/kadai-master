@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addItem, db, onList } from '../lib/db'
-import { currentPrices, packsFor } from '../lib/planner'
+import { planSection, DEFAULT_MIN_SAVING } from '../lib/planner'
+import { autoPrices, onAuto, type AutoState } from '../lib/auto'
+import { getMinSaving } from '../lib/db'
+import { workerUrl } from '../lib/prices'
 import { eur, today } from '../lib/units'
 import { getShare, onStatus } from '../lib/sync'
 import { SectionSwitch, Seg } from './common'
@@ -10,10 +13,13 @@ import EssentialsSheet from './EssentialsSheet'
 import ShareSheet from './ShareSheet'
 import type { Item, Section, Unit } from '../lib/types'
 
-export default function ListView({ section, setSection, openImport }: { section: Section; setSection: (s: Section) => void; openImport: () => void }) {
+export default function ListView({ section, setSection, openImport, openPlan }: { section: Section; setSection: (s: Section) => void; openImport: () => void; openPlan: () => void }) {
   const items = useLiveQuery(() => db.items.where('section').equals(section).toArray(), [section]) ?? []
   const prices = useLiveQuery(() => db.prices.toArray()) ?? []
   const shops = useLiveQuery(() => db.shops.toArray()) ?? []
+  const min = useLiveQuery(getMinSaving) ?? DEFAULT_MIN_SAVING
+  const [auto, setAuto] = useState<AutoState>({ busy: [], errors: [] })
+  useEffect(() => onAuto(setAuto), [])
   const [name, setName] = useState('')
   const [more, setMore] = useState(false)
   const [brand, setBrand] = useState('')
@@ -34,14 +40,9 @@ export default function ListView({ section, setSection, openImport }: { section:
     setName(''); setBrand(''); setMode('any'); setQty('1')
   }
 
-  const cheapest = (item: Item) => {
-    let best: { cost: number; shop: string; online: boolean } | null = null
-    for (const p of currentPrices(item, prices, today())) {
-      const packs = packsFor(item, p), shop = shops.find(s => s.id === p.shopId && s.section === item.section)
-      if (packs && shop && (!best || packs * p.price < best.cost)) best = { cost: packs * p.price, shop: shop.name, online: shop.online }
-    }
-    return best
-  }
+  // where to buy, by the same rule as the Plan tab (delivery and minimum saving included)
+  const { plan } = planSection(items.filter(i => onList(i) && !i.done), shops.filter(s => s.section === section), prices, today(), min)
+  const where = new Map(plan.baskets.flatMap(b => b.lines.map(l => [l.item.id, { line: l, shop: b.shop }] as const)))
 
   const order = (a: Item, b: Item) => Number(!!b.fav) - Number(!!a.fav) || a.name.localeCompare(b.name)
   const listed = items.filter(onList)
@@ -50,7 +51,7 @@ export default function ListView({ section, setSection, openImport }: { section:
   const quick = items.filter(i => i.fav && !onList(i)).sort(order)
 
   const row = (item: Item) => {
-    const best = cheapest(item)
+    const best = where.get(item.id)
     const detail = [item.unit === 'pc' ? (item.qty === 1 ? '' : `${item.qty} packs`) : `${item.qty} ${item.unit}`,
       item.brand && (item.brandMode === 'exact' ? `only ${item.brand}` : `${item.brand} or similar`)].filter(Boolean).join(' · ')
     return (
@@ -61,7 +62,9 @@ export default function ListView({ section, setSection, openImport }: { section:
             <span className="block truncate font-semibold" style={{ textDecoration: item.done ? 'line-through' : 'none', opacity: item.done ? 0.5 : 1 }}>{item.name}</span>
             {detail && <span className="mute block truncate text-sm">{detail}</span>}
           </span>
-          {best && !item.done && <span className="shrink-0 text-right"><span className="block text-sm font-bold">{eur(best.cost)}</span><span className="mute block text-xs">{best.shop}{best.online ? ' + delivery' : ''}</span></span>}
+          {!item.done && (best
+            ? <span className="max-w-36 shrink-0 text-right"><span className="leaf block truncate text-sm font-bold">{best.shop.name}</span><span className="mute block text-xs">{eur(best.line.cost)}{best.line.price.auto ? ' · auto' : ''}</span></span>
+            : <span className="mute shrink-0 text-xs">{auto.busy.includes(item.id) ? 'checking…' : 'no price found'}</span>)}
         </button>
         <button className="h-11 w-9 shrink-0 text-xl" style={{ color: item.fav ? '#d99400' : 'var(--mute)' }} aria-label={`${item.fav ? 'Remove favourite' : 'Favourite'} ${item.name}`} onClick={() => db.items.update(item.id, { fav: !item.fav })}>{item.fav ? '★' : '☆'}</button>
       </li>
@@ -109,6 +112,22 @@ export default function ListView({ section, setSection, openImport }: { section:
           {quick.map(i => <button key={i.id} className="ghost shrink-0 text-sm" onClick={() => db.items.update(i.id, { onList: true, done: false })}>★ + {i.name}</button>)}
         </div>
       )}
+
+      {plan.baskets.length > 0 && (
+        <button className="card p-3 text-left" onClick={openPlan}>
+          <span className="mute block text-xs font-semibold">WHERE TO BUY</span>
+          {plan.baskets.map(b => (
+            <span key={b.shop.id} className="flex justify-between gap-2 font-semibold">
+              <span>{b.shop.name} <span className="mute font-normal">· {b.lines.length} item{b.lines.length === 1 ? '' : 's'}{b.delivery ? ', incl. delivery' : ''}</span></span>
+              <span>{eur(b.total)}</span>
+            </span>
+          ))}
+        </button>
+      )}
+      {auto.busy.length > 0 && <p className="mute text-sm">Looking up prices…</p>}
+      {auto.errors.length > 0 && <p className="warn">{auto.errors.join(' · ')}</p>}
+      {listed.length > 0 && !workerUrl() && <p className="warn">For automatic prices, type the Worker password in Settings.</p>}
+      {listed.length > 0 && workerUrl() && !auto.busy.length && <button className="mute self-start text-sm underline" onClick={() => autoPrices(true)}>Check prices again</button>}
 
       {!listed.length && <p className="mute px-1 py-6 text-center">Nothing to buy. Add an item or tap Essentials.</p>}
       {todo.length > 0 && <ul className="card divide-y">{todo.map(row)}</ul>}

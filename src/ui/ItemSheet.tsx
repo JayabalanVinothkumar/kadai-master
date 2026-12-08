@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, deleteItem, onList, removePrice, savePrice } from '../lib/db'
+import { addItem, db, deleteItem, onList, removePrice, savePrice } from '../lib/db'
+import { family } from '../lib/variants'
+import KindChips from './KindChips'
 import { currentPrices } from '../lib/planner'
 import { crowdPrices, searchAll, workerUrl, type CrowdPrice, type SourceResult } from '../lib/prices'
 import { queryFor } from '../lib/synonyms'
@@ -12,7 +14,8 @@ import type { Item, PriceType, Unit } from '../lib/types'
 
 const sizeText = (q: number, u: Unit) => (u === 'pc' ? `${q} pc` : q < 1 ? `${Math.round(q * 1000)}${u === 'kg' ? 'g' : 'ml'}` : `${q}${u}`)
 
-export default function ItemSheet({ id, onClose }: { id: string; onClose: () => void }) {
+export default function ItemSheet({ id: first, onClose }: { id: string; onClose: () => void }) {
+  const [id, setId] = useState(first) // choosing another kind moves the sheet to that item
   const item = useLiveQuery(() => db.items.get(id), [id])
   const prices = useLiveQuery(() => db.prices.where('itemId').equals(id).toArray(), [id]) ?? []
   const shops = useLiveQuery(() => db.shops.toArray()) ?? []
@@ -27,6 +30,14 @@ export default function ItemSheet({ id, onClose }: { id: string; onClose: () => 
     .filter(p => mine.some(s => s.id === p.shopId))
     .sort((a, b) => unitPrice(a.price, a.packQty) - unitPrice(b.price, b.packQty))
   const update = (patch: Partial<Item>) => db.items.update(id, patch)
+  const fam = family(item.name)
+
+  async function chooseKind(name: string) {
+    if (name.toLowerCase() === item!.name.toLowerCase()) return
+    const next = await addItem(item!.section, name, { qty: item!.qty, unit: item!.unit, fav: item!.fav })
+    await db.items.update(id, { onList: false })
+    setId(next); setResults(null); setCrowd(null)
+  }
 
   async function find() {
     setBusy(true); setResults(null)
@@ -44,7 +55,13 @@ export default function ItemSheet({ id, onClose }: { id: string; onClose: () => 
 
   return (
     <Sheet title={item.name} onClose={onClose}>
-      <div className="card flex flex-col gap-2 p-3">
+      {fam && (
+        <div className="card flex flex-col gap-2 p-3">
+          <span className="mute text-xs font-semibold">WHICH {fam.base.toUpperCase()}?</span>
+          <KindChips base={fam.base} isOn={n => n === (fam.kind?.name ?? fam.base)} onPick={chooseKind} />
+        </div>
+      )}
+      <div className="card flex flex-col gap-2 p-3" key={id}>
         <input className="field" aria-label="Item name" value={item.name} onChange={e => update({ name: e.target.value })} />
         <div className="flex gap-2">
           <input className="field" placeholder="Brand" value={item.brand} onChange={e => update({ brand: e.target.value, ...(e.target.value ? {} : { brandMode: 'any' }) })} />
@@ -80,8 +97,9 @@ export default function ItemSheet({ id, onClose }: { id: string; onClose: () => 
           </div>
           <div className="flex items-center justify-between gap-2">
             <PriceTags p={p} />
-            <button className="mute text-sm underline" onClick={() => removePrice(p)}>remove</button>
+            <button className="mute shrink-0 text-sm underline" onClick={() => removePrice(p)}>{p.auto ? 'not my item' : 'remove'}</button>
           </div>
+          {p.auto && <button className="ghost text-sm" onClick={() => { const { id: _id, auto: _auto, ...mine } = p; savePrice(mine) }}>Yes, this is my item</button>}
           {item.unit !== 'pc' && p.unit !== item.unit && <p className="warn">Not used in the plan: pack is in {p.unit}, your list is in {item.unit}.</p>}
         </div>
       ))}

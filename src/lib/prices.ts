@@ -1,6 +1,8 @@
 // Talks to the user's own Cloudflare Worker, and to Open Prices as an optional fallback.
 import { OFFER_PARSERS, parseUcp, type Found } from './sources'
 import { mentions, queryFor } from './synonyms'
+import { family } from './variants'
+import { isMatch } from './match'
 import { brandOk } from './planner'
 import { db, matchKey, savePrice, setSetting } from './db'
 import { today, parsePack } from './units'
@@ -49,9 +51,9 @@ export async function searchAll(item: Item, shops: Shop[]): Promise<SourceResult
       const name = queryFor(item.name, shop.section)
       let found: Found[]
       if (shop.auto === 'ucp') found = await shopSearch(shop.id, `${brand} ${name}`.trim())
-      else found = (await offers(shop.id as keyof typeof OFFER_PARSERS)).filter(f => mentions(f.product, item.name))
+      else found = (await offers(shop.id as keyof typeof OFFER_PARSERS)).filter(f => (family(item.name)?.kind ? isMatch(f.product, item.name) : mentions(f.product, item.name)))
       found = found.filter(f => f.available !== false && brandOk(item, f))
-      return { shop, found: found.slice(0, 12) }
+      return { shop, found: found.slice(0, 30) }
     } catch (e) {
       return { shop, found: [], error: e instanceof Error ? e.message : 'source unavailable' }
     }

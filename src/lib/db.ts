@@ -1,3 +1,4 @@
+import { VARIANTS } from './variants'
 import Dexie, { type Table } from 'dexie'
 import type { Item, Price, Section, Shop } from './types'
 import { DEFAULT_SHOPS } from './shops'
@@ -43,6 +44,18 @@ export async function addItem(section: Section, name: string, extra: Partial<Ite
   await db.items.add({ id, section, name: clean, brand: '', brandMode: 'any', qty: 1, unit: 'pc', frozen: false, done: false, onList: true, ...extra })
   return id
 }
+/** Switch one kind of a product on or off. "Any" (the base) and specific kinds exclude each other. */
+export async function toggleKind(section: Section, base: string, name: string, defaults: Partial<Item>) {
+  const items = await db.items.where('section').equals(section).toArray()
+  const find = (n: string) => items.find(i => same(i.name, n))
+  const active = (i?: Item) => !!i && onList(i) && !i.done
+  if (active(find(name))) { await db.items.update(find(name)!.id, { onList: false }); return }
+  const main = find(base)
+  const others = same(name, base) ? (VARIANTS[base] ?? []).map(v => find(v.name)) : [main]
+  for (const o of others) if (active(o)) await db.items.update(o!.id, { onList: false })
+  // a new kind starts with the amount and star of the product itself
+  await addItem(section, name, find(name) ? {} : { ...defaults, ...(main ? { qty: main.qty, unit: main.unit, fav: main.fav } : {}) })
+}
 export const getDeleted = async () => ((await db.settings.get('deletedItems'))?.value ?? {}) as Record<string, number>
 
 export const getMinSaving = async () => {
@@ -59,7 +72,10 @@ export async function savePrice(p: Omit<Price, 'id'>) {
   const same = (await db.prices.where('itemId').equals(p.itemId).toArray()).find(o =>
     o.shopId === p.shopId && o.date === p.date && o.type === p.type && o.packQty === p.packQty &&
     o.product.toLowerCase() === p.product.toLowerCase())
-  await db.prices.put({ ...p, id: same?.id ?? uid() })
+  // the user's own choice replaces the app's guesses for this shop
+  const guesses = (await db.prices.where('itemId').equals(p.itemId).toArray()).filter(o => o.auto && o.shopId === p.shopId)
+  await db.prices.bulkDelete(guesses.map(o => o.id))
+  await db.prices.put({ ...p, auto: false, id: same && !same.auto ? same.id : uid() })
   await db.matches.put({ key: matchKey(p.itemId, p.shopId, p.product), itemId: p.itemId, shopId: p.shopId, product: p.product })
 }
 export async function deleteItem(id: string) {
@@ -68,7 +84,10 @@ export async function deleteItem(id: string) {
   await db.prices.where('itemId').equals(id).delete()
   await db.matches.where('itemId').equals(id).delete()
 }
+export const getRejected = async () => ((await db.settings.get('rejected'))?.value ?? []) as string[]
+
 export async function removePrice(p: Price) {
+  if (p.auto) await setSetting('rejected', [...new Set([...(await getRejected()), matchKey(p.itemId, p.shopId, p.product)])])
   const all = await db.prices.where('itemId').equals(p.itemId).toArray()
   const ids = all.filter(o => o.shopId === p.shopId && o.product === p.product && o.packQty === p.packQty).map(o => o.id)
   await db.prices.bulkDelete(ids)
