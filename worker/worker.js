@@ -1,0 +1,100 @@
+// Kadai price Worker. Paste this whole file into a Cloudflare Worker.
+// Secrets / bindings:  KADAI_KEY (required password) · AI (Workers AI binding, optional)
+//                      GROQ_KEY, MISTRAL_KEY, OPENROUTER_KEY (optional)
+const ALLOWED_ORIGINS = ['https://jayabalanvinothkumar.github.io']
+const UA = 'Kadai/1.0 (personal price list; +https://github.com/JayabalanVinothkumar/kadai-master)'
+const PROFILE = 'https://jayabalanvinothkumar.github.io/kadai-master/ucp-agent.json'
+
+const OFFERS = {
+  penny: 'https://www.penny.de/angebote',
+  kaufland: 'https://filiale.kaufland.de/angebote/uebersicht.html',
+  aldi: 'https://www.aldi-nord.de/angebote.html',
+}
+// Shopify catalog search (read only)
+const SHOPS = {
+  jamoona: 'https://de-jamoona.myshopify.com/api/ucp/mcp',
+  dookan: 'https://theremotelab-eu.myshopify.com/api/ucp/mcp',
+  spicevillage: 'https://spice-village-eu.myshopify.com/api/ucp/mcp',
+}
+const AI_BASE = {
+  groq: ['https://api.groq.com/openai/v1', 'GROQ_KEY'],
+  mistral: ['https://api.mistral.ai/v1', 'MISTRAL_KEY'],
+  openrouter: ['https://openrouter.ai/api/v1', 'OPENROUTER_KEY'],
+}
+const pause = new Map() // source -> time until which we leave it alone after a "too many requests"
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('origin') || ''
+    const cors = {
+      'access-control-allow-origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+      'access-control-allow-methods': 'GET,POST,OPTIONS',
+      'access-control-allow-headers': 'content-type,authorization,x-relay-key',
+      vary: 'origin',
+    }
+    const reply = (body, status = 200, type = 'application/json') =>
+      new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { ...cors, 'content-type': type } })
+
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors })
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply({ error: 'origin not allowed' }, 403)
+    if (!env.KADAI_KEY) return reply({ error: 'Set the KADAI_KEY secret on this Worker' }, 500)
+    if (request.headers.get('x-relay-key') !== env.KADAI_KEY) return reply({ error: 'wrong password' }, 401)
+
+    const path = new URL(request.url).pathname
+    try {
+      if (path === '/ping') return reply({ ok: true })
+
+      const offer = path.match(/^\/offers\/(\w+)$/)
+      if (offer && Object.hasOwn(OFFERS, offer[1])) {
+        const id = offer[1]
+        if (pause.get(id) > Date.now()) return reply({ error: 'source asked us to wait' }, 429)
+        const r = await fetch(OFFERS[id], { headers: { 'user-agent': UA, accept: 'text/html', 'accept-language': 'de-DE' }, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 21600 } } })
+        if (r.status === 429) pause.set(id, Date.now() + 600000)
+        if (!r.ok) return reply({ error: 'source unavailable' }, r.status === 429 ? 429 : 502)
+        return reply(await r.text(), 200, 'text/html; charset=utf-8')
+      }
+
+      if (path === '/search' && request.method === 'POST') {
+        const { shop, q } = await request.json()
+        if (!Object.hasOwn(SHOPS, shop) || typeof q !== 'string' || !q.trim()) return reply({ error: 'bad request' }, 400)
+        if (pause.get(shop) > Date.now()) return reply({ error: 'source asked us to wait' }, 429)
+        const r = await fetch(SHOPS[shop], {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': UA },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_catalog', arguments: {
+            meta: { 'ucp-agent': { profile: PROFILE } },
+            catalog: { query: q.slice(0, 80), context: { address_country: 'DE', currency: 'EUR' }, pagination: { limit: 10 } },
+          } } }),
+        })
+        if (r.status === 429) pause.set(shop, Date.now() + 600000)
+        if (!r.ok) return reply({ error: 'source unavailable' }, r.status === 429 ? 429 : 502)
+        return reply(await r.text())
+      }
+
+      if (path === '/agree') { // one-time licence confirmation for the Llama vision model
+        await env.AI.run('@cf/meta/llama-3.2-11b-vision-instruct', { prompt: 'agree' })
+        return reply({ ok: true })
+      }
+      if (path === '/cfai' && request.method === 'POST') {
+        if (!env.AI) return reply({ error: 'add the AI binding to this Worker' }, 400)
+        const { model, prompt, image } = await request.json()
+        const input = { messages: [{ role: 'user', content: prompt }], max_tokens: 3000 }
+        if (image) input.image = image
+        const out = await env.AI.run(model, input)
+        return reply({ text: typeof out.response === 'string' ? out.response : JSON.stringify(out.response ?? out) })
+      }
+      const ai = path.match(/^\/v1\/(groq|mistral|openrouter)\/chat\/completions$/)
+      if (ai && request.method === 'POST') {
+        const [base, secret] = AI_BASE[ai[1]]
+        const authorization = request.headers.get('authorization') || (env[secret] ? `Bearer ${env[secret]}` : '')
+        if (!authorization) return reply({ error: `no key for ${ai[1]}` }, 401)
+        const r = await fetch(`${base}/chat/completions`, { method: 'POST', headers: { authorization, 'content-type': 'application/json' }, body: await request.text() })
+        return new Response(r.body, { status: r.status, headers: { ...cors, 'content-type': 'application/json' } })
+      }
+      return reply({ error: 'not found' }, 404)
+    } catch (e) {
+      const message = String(e?.message || e)
+      return reply({ error: message }, /limit|429/i.test(message) ? 429 : /agree/i.test(message) ? 403 : 502)
+    }
+  },
+}

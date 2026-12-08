@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# never commit keys
+*keys*.txt
+*keys*.json
+.env*
+.dev.vars
