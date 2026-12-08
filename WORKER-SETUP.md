@@ -1,11 +1,11 @@
 # The price Worker
 
-Deployed by Cloudflare from this repository as `kadai` (see `wrangler.jsonc`), with the `LISTS` storage and
+Deployed by Cloudflare from this repository as `kadai-master` (see `wrangler.jsonc`), with the `LISTS` storage and
 `AI` binding. Every push to `main` redeploys it. The one manual step is the password:
 
-1. Cloudflare → Workers & Pages → **kadai** → **Settings → Variables and Secrets → Add** → type **Secret**,
+1. Cloudflare → Workers & Pages → **kadai-master** → **Settings → Variables and Secrets → Add** → type **Secret**,
    name `KADAI_KEY`, a long password of your choice → **Deploy**.
-2. In the app: **Settings → Price Worker** → `https://kadai.vinoth-jey.workers.dev` and the password → **Test connection**.
+2. In the app: **Settings → Price Worker** → `https://kadai-master.vinoth-jey.workers.dev` and the password → **Test connection**.
 
 ## Setting it up by hand instead
 

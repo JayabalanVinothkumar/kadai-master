@@ -106,7 +106,7 @@ function Worker() {
     <section className="card flex flex-col gap-2 p-3">
       <h2 className="font-bold">Price Worker (Cloudflare)</h2>
       <p className="mute text-sm">Needed for automatic prices, and for Groq, Mistral and Cloudflare AI.</p>
-      <input className="field" placeholder="https://kadai.yourname.workers.dev" autoCapitalize="off" autoCorrect="off" aria-label="Worker address"
+      <input className="field" placeholder="https://kadai-master.vinoth-jey.workers.dev" autoCapitalize="off" autoCorrect="off" aria-label="Worker address"
         value={url} onChange={e => { setUrl(e.target.value); localStorage.setItem('kadai.workerUrl', e.target.value) }} />
       <input className="field" type="password" placeholder="Worker password" aria-label="Worker password"
         value={key} onChange={e => { setKey(e.target.value); localStorage.setItem('kadai.workerKey', e.target.value) }} />

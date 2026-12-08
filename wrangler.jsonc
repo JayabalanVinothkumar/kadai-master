@@ -1,7 +1,7 @@
-// Cloudflare Worker "kadai": prices, shared list and AI relay.
+// Cloudflare Worker "kadai-master": prices, shared list and AI relay.
 // The password KADAI_KEY is a secret set in the dashboard, never in this file.
 {
-  "name": "kadai",
+  "name": "kadai-master",
   "main": "worker/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
