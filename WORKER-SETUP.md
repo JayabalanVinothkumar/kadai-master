@@ -1,4 +1,13 @@
-# Set up the price Worker (about 5 minutes)
+# The price Worker
+
+Deployed by Cloudflare from this repository as `kadai` (see `wrangler.jsonc`), with the `LISTS` storage and
+`AI` binding. Every push to `main` redeploys it. The one manual step is the password:
+
+1. Cloudflare → Workers & Pages → **kadai** → **Settings → Variables and Secrets → Add** → type **Secret**,
+   name `KADAI_KEY`, a long password of your choice → **Deploy**.
+2. In the app: **Settings → Price Worker** → `https://kadai.vinoth-jey.workers.dev` and the password → **Test connection**.
+
+## Setting it up by hand instead
 
 The app works without it (typed prices, eBon PDF). With it you also get automatic prices and the AI relay.
 
