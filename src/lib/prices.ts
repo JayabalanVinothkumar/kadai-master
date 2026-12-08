@@ -6,11 +6,13 @@ import { db, matchKey, savePrice, setSetting } from './db'
 import { today, parsePack } from './units'
 import type { Item, Shop } from './types'
 
-export const workerUrl = () => (localStorage.getItem('kadai.workerUrl') ?? '').trim().replace(/\/+$/, '')
+export const DEFAULT_WORKER = 'https://kadai-master.vinoth-jey.workers.dev'
 export const workerKey = () => (localStorage.getItem('kadai.workerKey') ?? '').trim()
+// the password alone is enough: the address is filled in
+export const workerUrl = () => (localStorage.getItem('kadai.workerUrl') ?? '').trim().replace(/\/+$/, '') || (workerKey() ? DEFAULT_WORKER : '')
 
 async function worker(path: string, init: RequestInit = {}): Promise<Response> {
-  if (!workerUrl()) throw new Error('No price Worker set up yet (Settings).')
+  if (!workerUrl()) throw new Error('Type the Worker password in Settings first.')
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), 30000)
   try {

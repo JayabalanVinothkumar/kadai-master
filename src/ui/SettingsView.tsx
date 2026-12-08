@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, exportJson, getMinSaving, importJson, setSetting, uid } from '../lib/db'
 import { DEFAULT_MIN_SAVING } from '../lib/planner'
 import { PROVIDERS, callProvider, clearCooling, coolingNote, importKeys, loadAi, ready, saveAi, type AiConfig, type ProviderId } from '../lib/ai'
-import { pingWorker } from '../lib/prices'
+import { DEFAULT_WORKER, pingWorker } from '../lib/prices'
 import { toCents, today } from '../lib/units'
 import { SectionSwitch, Seg } from './common'
 import type { Section, Shop } from '../lib/types'
@@ -99,14 +99,14 @@ function Shops() {
 }
 
 function Worker() {
-  const [url, setUrl] = useState(() => localStorage.getItem('kadai.workerUrl') ?? '')
+  const [url, setUrl] = useState(() => localStorage.getItem('kadai.workerUrl') || DEFAULT_WORKER)
   const [key, setKey] = useState(() => localStorage.getItem('kadai.workerKey') ?? '')
   const [status, setStatus] = useState('')
   return (
     <section className="card flex flex-col gap-2 p-3">
       <h2 className="font-bold">Price Worker (Cloudflare)</h2>
       <p className="mute text-sm">Needed for automatic prices, and for Groq, Mistral and Cloudflare AI.</p>
-      <input className="field" placeholder="https://kadai-master.vinoth-jey.workers.dev" autoCapitalize="off" autoCorrect="off" aria-label="Worker address"
+      <input className="field" placeholder="Worker address" autoCapitalize="off" autoCorrect="off" aria-label="Worker address"
         value={url} onChange={e => { setUrl(e.target.value); localStorage.setItem('kadai.workerUrl', e.target.value) }} />
       <input className="field" type="password" placeholder="Worker password" aria-label="Worker password"
         value={key} onChange={e => { setKey(e.target.value); localStorage.setItem('kadai.workerKey', e.target.value) }} />
