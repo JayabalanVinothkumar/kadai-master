@@ -42,7 +42,7 @@ export default function ShareSheet({ section, onClose }: { section: Section; onC
   return (
     <Sheet title="Share with partner" onClose={onClose}>
       {msg && <p className="warn">{msg}</p>}
-      <section className="card flex flex-col gap-2 p-3">
+      <section className="card flex flex-col gap-3 p-4">
         <h3 className="font-bold">Live shared list</h3>
         <p className="mute text-sm">Both phones see ticks and new items. Encrypted before it leaves the phone. Prices are not shared.</p>
         {share ? (
@@ -65,7 +65,7 @@ export default function ShareSheet({ section, onClose }: { section: Section; onC
         )}
       </section>
 
-      <section className="card flex flex-col gap-2 p-3">
+      <section className="card flex flex-col gap-3 p-4">
         <h3 className="font-bold">Send as a message</h3>
         <p className="mute text-sm">Works without any setup. A one-time copy of what is still to buy.</p>
         <button className="ghost" onClick={() => run(async () => setMsg(await send(toText(await db.items.toArray()))))}>Send list</button>

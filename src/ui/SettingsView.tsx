@@ -12,8 +12,8 @@ const money = (c: number) => (c / 100).toFixed(2)
 
 export default function SettingsView() {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-extrabold">Settings</h1>
+    <div className="page flex flex-col gap-4" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))' }}>
+      <h1 className="text-[28px] font-bold tracking-tight">Settings</h1>
       <MinSaving />
       <Shops />
       <Worker />
@@ -35,7 +35,7 @@ function MinSaving() {
   const min = useLiveQuery(getMinSaving)
   if (min === undefined) return null
   return (
-    <section className="card flex flex-col gap-2 p-3">
+    <section className="card flex flex-col gap-3 p-4">
       <h2 className="font-bold">When to suggest another shop</h2>
       <label className="text-sm">Suggest another shop only if it saves more than €</label>
       <div className="flex gap-2">
@@ -55,7 +55,7 @@ function Shops() {
   const fees = (s: Shop, p: Partial<Shop>) => patch(s, { ...p, checked: today() })
 
   return (
-    <section className="card flex flex-col gap-2 p-3">
+    <section className="card flex flex-col gap-3 p-4">
       <h2 className="font-bold">Shops and delivery fees</h2>
       <SectionSwitch value={section} onChange={setSection} />
       {shops.map(s => (
@@ -103,7 +103,7 @@ function Worker() {
   const [key, setKey] = useState(() => localStorage.getItem('kadai.workerKey') ?? '')
   const [status, setStatus] = useState('')
   return (
-    <section className="card flex flex-col gap-2 p-3">
+    <section className="card flex flex-col gap-3 p-4">
       <h2 className="font-bold">Price Worker (Cloudflare)</h2>
       <p className="mute text-sm">Needed for automatic prices, and for Groq, Mistral and Cloudflare AI.</p>
       <input className="field" placeholder="Worker address" autoCapitalize="off" autoCorrect="off" aria-label="Worker address"
@@ -140,7 +140,7 @@ function Ai() {
   }
 
   return (
-    <section className="card flex flex-col gap-2 p-3">
+    <section className="card flex flex-col gap-3 p-4">
       <h2 className="font-bold">AI for photo reading (optional)</h2>
       <p className="mute text-sm">Tried from top to bottom. Keys stay on this phone and are not part of backups.</p>
       {cfg.chain.map((c, i) => {
@@ -194,7 +194,7 @@ function Backup() {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000)
   }
   return (
-    <section className="card flex flex-col gap-2 p-3">
+    <section className="card flex flex-col gap-3 p-4">
       <h2 className="font-bold">Backup</h2>
       <p className="mute text-sm">Your lists and prices exist only on this phone. Export now and then.</p>
       <button className="ghost" onClick={download}>Export JSON</button>

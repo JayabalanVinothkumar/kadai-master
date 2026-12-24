@@ -100,7 +100,7 @@ export default function ImportSheet({ section, itemId, onClose }: { section: Sec
             <input className="field" style={{ width: 185 }} type="date" aria-label="Date" value={date} max={today()} onChange={e => setDate(e.target.value)} />
           </div>
           {rows.map((r, i) => (
-            <div key={i} className="card flex flex-col gap-2 p-3" style={{ opacity: r.on ? 1 : 0.6 }}>
+            <div key={i} className="card flex flex-col gap-3 p-4" style={{ opacity: r.on ? 1 : 0.6 }}>
               <div className="flex items-center gap-2">
                 <input type="checkbox" className="h-6 w-6 shrink-0" aria-label={`Save ${r.product}`} checked={r.on} onChange={e => edit(i, { on: e.target.checked })} />
                 <input className="field" aria-label="Product" value={r.product} onChange={e => edit(i, { product: e.target.value })} />

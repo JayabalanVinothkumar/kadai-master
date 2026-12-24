@@ -35,3 +35,6 @@ npm install
 npm test
 npm run dev
 ```
+
+## Pictures
+The grocery pictures are made for this app: `tools/icons/render.py` (Blender, `pip install bpy`), then `tools/icons/pack.py`. Line icons: Lucide (ISC). Font: Figtree (OFL).

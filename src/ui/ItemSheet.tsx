@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addItem, db, deleteItem, onList, removePrice, savePrice } from '../lib/db'
 import { family } from '../lib/variants'
 import KindChips from './KindChips'
+import { iconFor } from '../lib/icons'
 import { currentPrices } from '../lib/planner'
 import { crowdPrices, searchAll, workerUrl, type CrowdPrice, type SourceResult } from '../lib/prices'
 import { queryFor } from '../lib/synonyms'
@@ -54,14 +55,14 @@ export default function ItemSheet({ id: first, onClose }: { id: string; onClose:
   }
 
   return (
-    <Sheet title={item.name} onClose={onClose}>
+    <Sheet title={item.name} onClose={onClose} icon={iconFor(item.name)}>
       {fam && (
-        <div className="card flex flex-col gap-2 p-3">
-          <span className="mute text-xs font-semibold">WHICH {fam.base.toUpperCase()}?</span>
+        <div className="card flex flex-col gap-3 p-4">
+          <span className="font-semibold">Which {fam.base.toLowerCase()}?</span>
           <KindChips base={fam.base} isOn={n => n === (fam.kind?.name ?? fam.base)} onPick={chooseKind} />
         </div>
       )}
-      <div className="card flex flex-col gap-2 p-3" key={id}>
+      <div className="card flex flex-col gap-3 p-4" key={id}>
         <input className="field" aria-label="Item name" value={item.name} onChange={e => update({ name: e.target.value })} />
         <div className="flex gap-2">
           <input className="field" placeholder="Brand" value={item.brand} onChange={e => update({ brand: e.target.value, ...(e.target.value ? {} : { brandMode: 'any' }) })} />
@@ -76,7 +77,7 @@ export default function ItemSheet({ id: first, onClose }: { id: string; onClose:
         </div>
         <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={item.frozen} onChange={e => update({ frozen: e.target.checked })} /> Frozen (adds cooling-pack fee online)</label>
         <div className="flex gap-2">
-          <button className="ghost flex-1" aria-pressed={!!item.fav} onClick={() => update({ fav: !item.fav })}>{item.fav ? '★ Favourite' : '☆ Mark as favourite'}</button>
+          <button className="ghost flex-1" aria-pressed={!!item.fav} onClick={() => update({ fav: !item.fav })}>{item.fav ? '★ Favourite' : '☆ Favourite'}</button>
           <button className="ghost flex-1" onClick={() => update({ onList: !onList(item), done: false })}>{onList(item) ? 'Take off list' : 'Put on list'}</button>
         </div>
         <div className="flex gap-2">
@@ -121,7 +122,7 @@ export default function ItemSheet({ id: first, onClose }: { id: string; onClose:
       <button className="ghost" onClick={findCrowd}>Check crowd data (Open Prices)</button>
       {typeof crowd === 'string' && <p className="mute text-sm">{crowd}</p>}
       {Array.isArray(crowd) && (
-        <div className="card flex flex-col gap-2 p-3 text-sm">
+        <div className="card flex flex-col gap-3 p-4 text-sm">
           <p className="mute">Crowd data from other shoppers. For orientation only, not used in your plan.</p>
           {crowd.map((c, i) => (
             <div key={i} className="flex justify-between gap-2">
@@ -158,7 +159,7 @@ function ManualPrice({ item, shopList }: { item: Item; shopList: { id: string; n
     setPrice(''); setSize(''); setType('regular'); setMsg(`Saved for ${shop.name}.`)
   }
   return (
-    <form onSubmit={save} className="card flex flex-col gap-2 p-3">
+    <form onSubmit={save} className="card flex flex-col gap-3 p-4">
       <h3 className="font-bold">Type a price</h3>
       <select className="field" aria-label="Shop" value={shop?.id ?? ''} onChange={e => setShop(e.target.value)}>
         {shopList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -187,7 +188,7 @@ function Candidate({ item, f, source }: { item: Item; f: Found; source: 'search'
     setAdded(true)
   }
   return (
-    <div className="card flex flex-col gap-2 p-3">
+    <div className="card flex flex-col gap-3 p-4">
       <div className="flex justify-between gap-2">
         <span className="min-w-0 text-sm">{f.url ? <a className="underline" href={f.url} target="_blank" rel="noreferrer">{f.product}</a> : f.product}
           <span className="mute block">{f.type === 'app' ? 'app only' : f.type}{f.validFrom && f.validFrom > today() ? ` from ${shortDate(f.validFrom)}` : ''}

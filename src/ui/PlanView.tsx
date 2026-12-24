@@ -4,7 +4,8 @@ import { db, getMinSaving, onList } from '../lib/db'
 import { planSection, type SectionPlan } from '../lib/planner'
 import { refreshApproved, workerUrl } from '../lib/prices'
 import { eur, today } from '../lib/units'
-import { PriceTags, shortDate } from './common'
+import { iconFor } from '../lib/icons'
+import { Money, Pic, PriceTags, shortDate } from './common'
 
 export default function PlanView() {
   const data = useLiveQuery(async () => {
@@ -27,10 +28,11 @@ export default function PlanView() {
   const missing = data.indian.unpriced.length + data.german.unpriced.length
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="card p-4">
-        <p className="mute text-sm">Total for unticked items, delivery included</p>
-        <p className="text-4xl font-extrabold">{eur(total)}</p>
+    <div className="page flex flex-col gap-5" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))' }}>
+      <h1 className="text-[28px] font-bold tracking-tight">Plan</h1>
+      <div className="card pop-in p-5">
+        <p className="mute text-sm">Everything left to buy, delivery included</p>
+        <Money cents={total} className="block text-5xl font-bold tracking-tight" />
         {missing > 0 && <p className="warn mt-2">{missing} item{missing === 1 ? '' : 's'} without a price {missing === 1 ? 'is' : 'are'} not in this total.</p>}
       </div>
       <Block title="Indian" r={data.indian} />
@@ -51,14 +53,15 @@ function Block({ title, r }: { title: string; r: SectionPlan }) {
       {nothing && <p className="mute text-sm">Nothing to buy.</p>}
       {r.note && <p className="mute text-sm">{r.note}</p>}
       {r.plan.baskets.map(b => (
-        <div key={b.shop.id} className="card flex flex-col gap-2 p-3">
-          <div className="flex justify-between font-bold"><span>{b.shop.name}</span><span>{eur(b.total)}</span></div>
+        <div key={b.shop.id} className="card pop-in flex flex-col gap-3 p-4">
+          <div className="flex justify-between text-lg font-bold"><span>{b.shop.name}</span><span>{eur(b.total)}</span></div>
           {b.lines.map(l => (
             <div key={l.item.id} className="flex flex-col gap-1 border-t pt-2" style={{ borderColor: 'var(--line)' }}>
-              <div className="flex justify-between gap-2">
-                <span className="min-w-0">{l.item.name}{l.onlyHere && <span className="chip ml-2">only here</span>}
-                  <span className="mute block truncate text-sm">{l.packs} × {l.price.product} at {eur(l.price.price)}</span></span>
-                <span>{eur(l.cost)}</span>
+              <div className="flex items-center gap-3">
+                <Pic icon={iconFor(l.item.name)} size={44} className="shrink-0" />
+                <span className="min-w-0 flex-1 font-semibold">{l.item.name}{l.onlyHere && <span className="chip ml-2">only here</span>}
+                  <span className="mute block truncate text-sm font-normal">{l.packs} × {l.price.product} at {eur(l.price.price)}</span></span>
+                <b>{eur(l.cost)}</b>
               </div>
               <PriceTags p={l.price} />
             </div>
@@ -70,7 +73,7 @@ function Block({ title, r }: { title: string; r: SectionPlan }) {
         </div>
       ))}
       {r.unpriced.length > 0 && (
-        <div className="card p-3"><b>No price yet</b><p className="mute">{r.unpriced.map(i => i.name).join(', ')}</p></div>
+        <div className="card p-4"><b>No price yet</b><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">{r.unpriced.map(i => <span key={i.id} className="mute flex items-center gap-1.5 text-sm"><Pic icon={iconFor(i.name)} size={28} />{i.name}</span>)}</div></div>
       )}
     </section>
   )

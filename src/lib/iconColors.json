@@ -1,0 +1,499 @@
+{
+"appalam": [
+"#b88e55",
+"#caaa73",
+"#ecc98c"
+],
+"apple": [
+"#b8572c",
+"#e88552",
+"#d8b689"
+],
+"apple_green": [
+"#b4df65",
+"#9bb84f",
+"#d1ee92"
+],
+"atta": [
+"#b8713e",
+"#c29663",
+"#fff2bf"
+],
+"bag": [
+"#b88755",
+"#c0462e"
+],
+"banana": [
+"#e7ab20",
+"#ba8a19",
+"#f4be37"
+],
+"bin_bag": [
+"#a0a5b8"
+],
+"biscuits": [
+"#d59f58",
+"#b88344",
+"#ffc573"
+],
+"bread": [
+"#b86a2e",
+"#c28e5e",
+"#e0b08a"
+],
+"bread_dark": [
+"#b87f50",
+"#b89882"
+],
+"brinjal": [
+"#8751b8",
+"#adadb8"
+],
+"butter": [
+"#edcd4c",
+"#fffc74",
+"#f3e9b4"
+],
+"carrot": [
+"#c15b19",
+"#b87a25",
+"#b8ac5d"
+],
+"chana": [
+"#b87833",
+"#eab34c",
+"#d89f3b"
+],
+"cheese": [
+"#b87b1a",
+"#caa22a",
+"#fed751"
+],
+"cheese_white": [
+"#b4b8a4",
+"#ffffff",
+"#d9dad3"
+],
+"chickpeas": [
+"#b87932",
+"#c09d63",
+"#ebcb90"
+],
+"chickpeas_black": [
+"#b87131",
+"#b88267"
+],
+"chilli": [
+"#67b83b",
+"#83c360"
+],
+"chilli_powder": [
+"#dc382c",
+"#b8979d",
+"#d14c45"
+],
+"chocolate": [
+"#ca4745",
+"#b87451"
+],
+"coconut": [
+"#b87956",
+"#f3f7f6",
+"#ceccc9"
+],
+"coffee": [
+"#b8653f",
+"#b87d67",
+"#b8968a"
+],
+"coriander": [
+"#70b84e",
+"#8fca70"
+],
+"coriander_powder": [
+"#bd9558",
+"#c3a881",
+"#b4aeb8"
+],
+"cream": [
+"#b86d7f",
+"#b8aeae",
+"#fffff8"
+],
+"cucumber": [
+"#53b849",
+"#bcd194",
+"#8ab874"
+],
+"cumin": [
+"#b89367",
+"#b8a58e"
+],
+"curry_leaves": [
+"#7ab85d"
+],
+"detergent": [
+"#2b5cb9",
+"#b86961",
+"#7b7cb8"
+],
+"detergent_color": [
+"#9e34b8",
+"#c07e90",
+"#e6dea6"
+],
+"dish_soap": [
+"#48b84c",
+"#bbbba3",
+"#e5e5df"
+],
+"drumstick": [
+"#70b84a",
+"#8cb871"
+],
+"eggs": [
+"#ba7f58",
+"#e8a070",
+"#e7c2a4"
+],
+"fenugreek": [
+"#c59550",
+"#deb474",
+"#b8b1b8"
+],
+"flour": [
+"#b85039",
+"#b8ac9d",
+"#cec7ba"
+],
+"garam": [
+"#b87855",
+"#b4b1b8"
+],
+"garlic": [
+"#b8aba1",
+"#e4dbd2",
+"#f8efe6"
+],
+"ghee": [
+"#b88b39",
+"#bfa665",
+"#d1bb82"
+],
+"ginger": [
+"#b8864c",
+"#e1ad6b",
+"#f2bf7c"
+],
+"grapes": [
+"#8e46b8",
+"#9f68b8",
+"#90b87c"
+],
+"hand_soap": [
+"#b86275",
+"#ef9bad",
+"#d77789"
+],
+"hing": [
+"#fce39a",
+"#b4b1b8"
+],
+"honey": [
+"#b88221",
+"#c9a95e",
+"#dccfa3"
+],
+"idli": [
+"#ffffff",
+"#b6b5b8",
+"#c9d0c3"
+],
+"jaggery": [
+"#b8712a",
+"#eba461",
+"#d48b43"
+],
+"juice": [
+"#cd812b",
+"#f0942f",
+"#b89a3f"
+],
+"kitchen_roll": [
+"#8aa8b8",
+"#bcbebf",
+"#d1d0ce"
+],
+"lemon": [
+"#ffde43",
+"#b89e34",
+"#e5ce54"
+],
+"lime": [
+"#72b83d",
+"#aec76e",
+"#8ac958"
+],
+"mango": [
+"#b8831c",
+"#f2b744",
+"#d49422"
+],
+"milk": [
+"#3264b8",
+"#9aa5ba",
+"#c2c2c5"
+],
+"moong": [
+"#b87731",
+"#f0d158",
+"#dab745"
+],
+"moong_green": [
+"#b87833",
+"#97b84b"
+],
+"mushroom": [
+"#d1bea2",
+"#b8a58e",
+"#fff3d0"
+],
+"mustard": [
+"#b89d91",
+"#b8aeb4"
+],
+"oats": [
+"#4a66b8",
+"#d1b893",
+"#ebd0a4"
+],
+"oil_sesame": [
+"#b86523",
+"#cf7a2c",
+"#c1936e"
+],
+"oil_sunflower": [
+"#d0a123",
+"#e9b42d",
+"#f4c34f"
+],
+"okra": [
+"#56b83e",
+"#81bd59"
+],
+"onion": [
+"#b87335",
+"#dd944e",
+"#edb176"
+],
+"onion_big": [
+"#b97b38",
+"#e8a65b",
+"#cf904b"
+],
+"onion_red": [
+"#b83e63",
+"#ba7a89"
+],
+"onion_white": [
+"#b8afa3",
+"#fcf7e7",
+"#d9d3c4"
+],
+"orange": [
+"#d98838",
+"#b86a24",
+"#f19f4c"
+],
+"paneer": [
+"#c6c8b7",
+"#dcd8cd",
+"#fffffd"
+],
+"passata": [
+"#b8241c",
+"#b8887c",
+"#c1b9aa"
+],
+"pasta": [
+"#b88e35",
+"#dab551",
+"#f8d468"
+],
+"pepper_black": [
+"#b8aeac"
+],
+"pepper_green": [
+"#5ab849",
+"#7ec073"
+],
+"pepper_red": [
+"#b82821",
+"#ee524e",
+"#e53d34"
+],
+"pepper_yellow": [
+"#b88e24",
+"#ffdb5a",
+"#c5ae36"
+],
+"pickle": [
+"#b83a20",
+"#b87945",
+"#b8ac97"
+],
+"poha": [
+"#b85c3e",
+"#b8806b",
+"#d5caba"
+],
+"potato": [
+"#b88448",
+"#d8a566",
+"#f5c485"
+],
+"rasam": [
+"#bc5c39",
+"#b4b1b8",
+"#b89b96"
+],
+"rava": [
+"#b85b3c",
+"#d49b77",
+"#fef0bd"
+],
+"rice_basmati": [
+"#b88e4f",
+"#d9aa6f",
+"#e6d6bd"
+],
+"rice_flour": [
+"#b8583c",
+"#d2a090",
+"#ffffff"
+],
+"rice_idli": [
+"#b8543b",
+"#b88358",
+"#e7dfcf"
+],
+"rice_ponni": [
+"#b8af6e",
+"#e6d8c1",
+"#f6f4ea"
+],
+"salt": [
+"#2d63b8",
+"#5477b8",
+"#a2acb8"
+],
+"sambar": [
+"#e07534",
+"#b86b40",
+"#cc9377"
+],
+"shallot": [
+"#b83f62",
+"#cd8c9a"
+],
+"shampoo": [
+"#7744b8",
+"#8e69bc",
+"#c5c0bc"
+],
+"spaghetti": [
+"#b86033",
+"#b88e3b",
+"#dab452"
+],
+"spinach": [
+"#5ab849",
+"#7fb85c"
+],
+"spring_onion": [
+"#5ab840",
+"#b89b54",
+"#adb8a5"
+],
+"strawberry": [
+"#b8322e",
+"#d7483d",
+"#c37451"
+],
+"sugar": [
+"#b5b7b8",
+"#dadad8",
+"#c9c8c7"
+],
+"sugar_brown": [
+"#b8733e",
+"#db9c69"
+],
+"sweet_potato": [
+"#b84a44",
+"#c16b64"
+],
+"tamarind": [
+"#b86d41",
+"#b88970"
+],
+"tea": [
+"#b89784",
+"#b7bab1",
+"#d8d8d3"
+],
+"tea_green": [
+"#afb888",
+"#bfc0b8",
+"#d1d2cc"
+],
+"toilet_paper": [
+"#b5b7b8",
+"#ffffff",
+"#d6d5d3"
+],
+"tomato": [
+"#b8362c",
+"#f75a4f",
+"#e2483e"
+],
+"tomato_cherry": [
+"#cb2f21",
+"#ef4e43",
+"#d26a54"
+],
+"toor": [
+"#b87833",
+"#efaf44",
+"#da9a36"
+],
+"toothpaste": [
+"#4ca8de",
+"#b86381",
+"#699cb8"
+],
+"turmeric": [
+"#feb731",
+"#b89c7e",
+"#b4b1b8"
+],
+"urad": [
+"#b87a31",
+"#b89762",
+"#e1d7c1"
+],
+"urad_black": [
+"#b88241",
+"#b8a889"
+],
+"water": [
+"#5281b8",
+"#86bedc",
+"#a8d4eb"
+],
+"yogurt": [
+"#3c80b8",
+"#a4a7b8",
+"#ffffff"
+]
+}
